@@ -1,0 +1,71 @@
+### Works with IntelliJ HTTP Client and the VS Code "REST Client" extension.
+### Everything goes through the gateway on port 8080.
+
+### 1. Create a user
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "firstName": "Asha",
+  "lastName": "Rao",
+  "email": "asha@example.com",
+  "phone": "9876543210",
+  "address": { "street": "12 MG Road", "city": "Bengaluru", "state": "KA", "country": "India", "zipcode": "560001" }
+}
+
+### 2. List users
+GET http://localhost:8080/api/users
+
+### 3. List products (5 demo products are seeded on first start)
+GET http://localhost:8080/api/products
+
+### 4. Search products
+GET http://localhost:8080/api/products/search?keyword=keyboard
+
+### 5. Create a product
+POST http://localhost:8080/api/products
+Content-Type: application/json
+
+{
+  "name": "Webcam 1080p",
+  "description": "Full HD webcam with microphone",
+  "price": 2199.00,
+  "stockQuantity": 30,
+  "category": "Electronics"
+}
+
+### 6. Add to cart (user 1, product 1, qty 2)
+POST http://localhost:8080/api/cart
+Content-Type: application/json
+X-User-ID: 1
+
+{ "productId": 1, "quantity": 2 }
+
+### 7. Add another product to the cart
+POST http://localhost:8080/api/cart
+Content-Type: application/json
+X-User-ID: 1
+
+{ "productId": 2, "quantity": 1 }
+
+### 8. View cart
+GET http://localhost:8080/api/cart
+X-User-ID: 1
+
+### 9. Place order  (reserves stock, empties cart, publishes an event to RabbitMQ)
+POST http://localhost:8080/api/orders
+X-User-ID: 1
+
+### 10. See the notification the consumer created from the event
+GET http://localhost:8080/api/notifications/user/1
+
+### 11. My orders
+GET http://localhost:8080/api/orders
+X-User-ID: 1
+
+### 12. Cancel an order (releases stock)
+PUT http://localhost:8080/api/orders/1/cancel
+X-User-ID: 1
+
+### 13. Stock check: quantity should be back to its original value
+GET http://localhost:8080/api/products/1
