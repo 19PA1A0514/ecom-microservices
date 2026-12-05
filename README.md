@@ -72,20 +72,3 @@ Errors use RFC 7807 `ProblemDetail` JSON (`404` not found, `409` conflict / out 
 7. **Independent message contracts.** notification-service has its own copy of the event record and ignores
    unknown fields, so the two services can evolve and deploy separately.
 
-## Known limitations (good "what would you improve" answers)
-
-- **No authentication.** The caller is identified by an `X-User-ID` header. Next step: Spring Security + JWT
-  validated at the gateway, with the user id taken from the token.
-- **Internal endpoints are exposed.** `/api/products/{id}/reserve|release` are reachable through the gateway.
-  Block them at the gateway or move them behind an internal-only route.
-- **Event publishing is best-effort.** If RabbitMQ is down right after the commit, the event is lost
-  (only logged). The fix is the **transactional outbox pattern**.
-- **Remote calls inside a DB transaction** keep a connection open while waiting on other services.
-- **`ddl-auto: update`** is used for convenience; use Flyway or Liquibase migrations for real deployments.
-- **No payment step**, shipping or inventory history. Orders go straight to `CONFIRMED`.
-
-## Extension ideas
-
-Flyway migrations, JWT + roles, outbox pattern, a `payment-service` (saga step with `PAYMENT_FAILED`
-compensation), Redis caching for product reads, distributed tracing (Micrometer Tracing + Zipkin),
-Prometheus/Grafana, Kubernetes manifests, contract tests.
