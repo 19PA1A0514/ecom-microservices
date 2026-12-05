@@ -32,42 +32,7 @@ circuit breakers, asynchronous events with a dead-letter queue, atomic stock han
 | order-service | 8083 | Cart, orders, calls user/product services, publishes events (`orderdb`) |
 | notification-service | 8084 | Consumes order events, stores notifications (`notificationdb`) |
 
-## Run it
 
-Prerequisites: Docker (with Compose). For local development also JDK 21 and Maven 3.9+.
-
-```bash
-docker compose up --build
-```
-
-First build takes a few minutes (Maven downloads dependencies). Then:
-
-- API gateway: http://localhost:8080
-- Eureka dashboard: http://localhost:8761
-- RabbitMQ UI: http://localhost:15672 (guest / guest)
-
-Try the whole flow with `requests.http` (IntelliJ / VS Code REST Client) or curl:
-
-```bash
-curl -X POST localhost:8080/api/users -H 'Content-Type: application/json' \
-  -d '{"firstName":"Asha","lastName":"Rao","email":"asha@example.com"}'
-curl -X POST localhost:8080/api/cart -H 'Content-Type: application/json' -H 'X-User-ID: 1' \
-  -d '{"productId":1,"quantity":2}'
-curl -X POST localhost:8080/api/orders -H 'X-User-ID: 1'
-curl localhost:8080/api/notifications/user/1
-```
-
-### Running from your IDE
-```bash
-docker compose up postgres rabbitmq          # infrastructure only
-mvn clean package -DskipTests                # build all modules
-# start in this order: discovery-server, then the rest (all have localhost defaults)
-```
-
-### Tests
-```bash
-mvn test        # product-service tests need Docker running (Testcontainers starts a real PostgreSQL)
-```
 
 ## API summary (via gateway)
 
@@ -88,7 +53,7 @@ mvn test        # product-service tests need Docker running (Testcontainers star
 Errors use RFC 7807 `ProblemDetail` JSON (`404` not found, `409` conflict / out of stock,
 `400` validation, `503` dependency down).
 
-## Design decisions worth explaining in an interview
+## Design decisions 
 
 1. **Database per service.** Each service owns its schema; no cross-service joins. order-service stores a
    snapshot of product name and price on each order line, because the catalogue price may change later.
